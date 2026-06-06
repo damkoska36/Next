@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum Role {
+  STUDENT
+  COMPANY
+  ADMIN
+}
+
+enum JobType {
+  INTERNSHIP
+  PART_TIME
+  FULL_TIME
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum JobStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  REVIEWED
+  SHORTLISTED
+  REJECTED
+  ACCEPTED
+}
+
+// ─── Models ──────────────────────────────────────────────────────────────────
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role
+  phone     String?
+  location  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  studentProfile StudentProfile?
+  companyProfile CompanyProfile?
+}
+
+model StudentProfile {
+  id                Int      @id @default(autoincrement())
+  userId            Int      @unique
+  bio               String?
+  education         String?
+  skills            String[] // array of skill strings
+  experience        String?
+  cvUrl             String?
+  linkedinUrl       String?
+  githubUrl         String?
+  portfolioUrl      String?
+  profileCompletion Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+}
+
+model CompanyProfile {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  companyName String
+  industry    String?
+  description String?
+  website     String?
+  location    String?
+  logoUrl     String?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobListings JobListing[]
+}
+
+model JobListing {
+  id               Int       @id @default(autoincrement())
+  companyId        Int
+  title            String
+  description      String
+  requirements     String?
+  responsibilities String?
+  benefits         String?
+  location         String?
+  type             JobType
+  workMode         WorkMode
+  skillsRequired   String[]
+  deadline         DateTime?
+  status           JobStatus @default(PENDING)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  company      CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications Application[]
+}
+
+model Application {
+  id          Int               @id @default(autoincrement())
+  studentId   Int
+  jobId       Int
+  coverLetter String?
+  cvUrl       String?
+  status      ApplicationStatus @default(SUBMITTED)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  job     JobListing     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, jobId])
+}
