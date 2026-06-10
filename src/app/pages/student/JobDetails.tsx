@@ -1,10 +1,11 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Separator } from '../../components/ui/separator';
+import { buildLoginUrl, isAuthenticated } from '../../auth';
 import {
   MapPin,
   Building2,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react';
 
 export default function JobDetails() {
+  const location = useLocation();
   const job = {
     id: 1,
     title: 'Software Engineering Intern',
@@ -85,6 +87,10 @@ As an intern at Google, you'll have the opportunity to work on cutting-edge tech
     { id: 3, title: 'Data Science Intern', company: 'Microsoft' },
     { id: 4, title: 'Frontend Developer Intern', company: 'Stripe' },
   ];
+
+  const applyHref = isAuthenticated()
+    ? '/student/applications'
+    : buildLoginUrl(`${location.pathname}${location.search}`);
 
   return (
     <div className="min-h-screen bg-background">
@@ -274,8 +280,8 @@ As an intern at Google, you'll have the opportunity to work on cutting-edge tech
             {/* Apply Card */}
             <Card className="border-primary/50 sticky top-6">
               <CardContent className="pt-6 space-y-4">
-                <Button className="w-full" size="lg">
-                  Apply Now
+                <Button className="w-full" size="lg" asChild>
+                  <Link to={applyHref}>Apply Now</Link>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Application deadline: {job.deadline}
